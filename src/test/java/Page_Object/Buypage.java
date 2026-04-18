@@ -11,7 +11,6 @@ public class Buypage {
         this.driver = driver;
         PageFactory.initElements(driver, this);
     }
-
-
+    //test
 
 }
