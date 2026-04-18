@@ -1,40 +1,93 @@
 package Page_Object;
 
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.Keys;
+import java.time.Duration;
+import java.util.List;
 
-public class HomePage extends Buypage{
-    WebDriver driver;
+public class HomePage {
+
+    private WebDriver driver;
+    private WebDriverWait wait;
+
+    // Constructor
     public HomePage(WebDriver driver) {
-        super(driver);
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    @FindBy(xpath="//div[@id='inPageSearchForm_0']")
-    WebElement buyoptn;
-
-    @FindBy(xpath = "//div[@id='inPageSearchForm_1']" )
-    WebElement rentoptn;
-
-    @FindBy(xpath="//div[@id='d_landmark_inPageSearchBox']")
-    WebElement  searchbar;
 
 
-
-
-
-
-    public void clickBuyoptn(){
-        buyoptn.click();
-
+    // Handle popup (cookie / login)++
+    public void handleOverlay() {
+        try {
+            WebElement closeBtn = wait.until(
+                    ExpectedConditions.elementToBeClickable(By.cssSelector(".close"))
+            );
+            closeBtn.click();
+        } catch (Exception e) {
+            System.out.println("No popup displayed");
+        }
     }
 
-    public void clickRentoptn(){
-        rentoptn.click();
+    // Enter city
+    public void enterCity(String city) {
+
+        WebElement searchBox = wait.until(
+                ExpectedConditions.elementToBeClickable(By.id("keyword2"))
+        );
+
+        searchBox.click();
+        searchBox.clear();
+        searchBox.sendKeys(city);
     }
 
-    public void Loction(String Location){
-        searchbar.sendKeys(Location);
+    // Handle auto-suggestion properly
+    public void selectFromAutoSuggestion(String expectedCity) {
+
+        List<WebElement> suggestions = wait.until(
+                ExpectedConditions.visibilityOfAllElementsLocatedBy(
+                        By.xpath("//[contains(@class,'suggest')]//[self::li or self::div]")
+                )
+        );
+
+        for (WebElement option : suggestions) {
+            if (option.getText().toLowerCase().contains(expectedCity.toLowerCase())) {
+                option.click();
+                return;
+            }
+        }
+
+        throw new RuntimeException("City not found in suggestions");
     }
 
+
+    public void selectSuggestion() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        // Wait for suggestion list to appear
+        WebElement firstSuggestion = wait.until(ExpectedConditions.visibilityOfElementLocated(
+                (By.xpath("//li[@id='0']"))
+        ));
+
+        firstSuggestion.click();
+    }
+
+    // Click search button
+    public void clickSearch() {
+
+        WebElement searchBtn = wait.until(
+                ExpectedConditions.elementToBeClickable(
+                        (By.xpath("//div[@class='inPageSearchBox__searchBtn']"))
+                )
+        );
+
+        searchBtn.click();
+    }
 }
